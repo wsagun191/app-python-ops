@@ -10,6 +10,9 @@ pipeline {
         skipDefaultCheckout(true)
         disableConcurrentBuilds()
     }
+    parameters {
+    choice(name: 'APP_MESSAGE', choices: ['Grupa-A', 'Grupa-B'], description: 'Komunikat aplikacji')
+}
     environment {
         DOCKER_IMAGE = "dim-python:${env.BUILD_NUMBER}"
     }
@@ -37,8 +40,7 @@ pipeline {
         stage('Wdrozenie') {
     steps {
         script {
-            runCommand('docker rm -f dim-python-demo', true)
-            runCommand("docker run -d --name dim-python-demo -p 127.0.0.1:5010:5000 ${env.DOCKER_IMAGE}")
+            runCommand("docker run -d --name dim-python-demo -p 127.0.0.1:5010:5000 -e APP_MESSAGE=${params.APP_MESSAGE} ${env.DOCKER_IMAGE}")
         }
     }
 }
